@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 840" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>Automated test bench for a Radxa ROCK 4D: console, relays for power and Maskrom, USB download, network, SWD debug adapter</title>
+  <style>
+    .box { fill: #fff; stroke: #222; stroke-width: 1.6; }
+    .opt { fill: #fff; stroke: #777; stroke-width: 1.4; stroke-dasharray: 6 4; }
+    .h { font-weight: 600; font-size: 15px; fill: #111; }
+    .s { fill: #555; font-size: 12px; }
+    .pin { fill: #111; font-size: 12px; }
+    .w { fill: none; stroke-width: 2; }
+    .uart { stroke: #1f6fb5; } .swd { stroke: #c2410c; } .gnd { stroke: #333; }
+    .usb { stroke: #2e7d32; } .pwr { stroke: #b91c1c; } .ctl { stroke: #7c3aed; } .net { stroke: #0f766e; }
+    .lu { fill: #1f6fb5; } .ls { fill: #c2410c; } .lb { fill: #2e7d32; } .lp { fill: #b91c1c; } .lc { fill: #7c3aed; } .ln { fill: #0f766e; }
+    .lbl { font-size: 12px; }
+    .pcb { fill: #e6f2e8; stroke: #2f6b3a; stroke-width: 2; }
+    .conn { fill: #c9ced4; stroke: #444; stroke-width: 1.2; }
+    .chip { fill: #2b2f36; }
+    .ico { fill: none; stroke: #222; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+    </marker>
+    <!-- relay icon: coil on the left, switch contact on the right; 120 x 64 -->
+    <g id="relay">
+      <rect x="0" y="0" width="120" height="64" rx="6" fill="#eef3fb" stroke="#222" stroke-width="1.6"/>
+      <rect class="ico" x="14" y="16" width="26" height="32" fill="#fff"/>
+      <path class="ico" d="M14 48 L40 16"/>
+      <path class="ico" d="M40 32 H58" stroke-dasharray="3 3"/>
+      <circle cx="70" cy="44" r="3.5" fill="#222"/>
+      <circle cx="104" cy="44" r="3.5" fill="#222"/>
+      <path class="ico" d="M70 44 L100 26"/>
+    </g>
+  </defs>
+  <rect width="1180" height="840" fill="#fff"/>
+
+  <!-- PC -->
+  <rect class="box" x="20" y="40" width="170" height="760" rx="8"/>
+  <g transform="translate(55 58)">
+    <rect class="ico" x="0" y="0" width="100" height="62" rx="5" fill="#eef3fb"/>
+    <path class="ico" d="M40 62 V76 M24 76 H76"/>
+    <path class="ico" d="M14 16 H50 M14 28 H70 M14 40 H40" stroke="#1f6fb5"/>
+  </g>
+  <text class="h" x="105" y="162" text-anchor="middle">Bench PC</text>
+  <text class="s" x="105" y="180" text-anchor="middle">Linux, reached over SSH</text>
+  <text class="s" x="105" y="196" text-anchor="middle">rkdeveloptool, OpenOCD</text>
+  <text class="pin" x="182" y="254" text-anchor="end">USB</text>
+  <text class="pin" x="182" y="344" text-anchor="end">USB</text>
+  <text class="pin" x="182" y="424" text-anchor="end">USB</text>
+  <text class="pin" x="182" y="484" text-anchor="end">Ethernet</text>
+  <text class="pin" x="182" y="604" text-anchor="end">USB</text>
+
+  <!-- USB-UART -->
+  <rect class="box" x="280" y="218" width="170" height="64" rx="6"/>
+  <text class="h" x="365" y="244" text-anchor="middle">USB-UART</text>
+  <text class="s" x="365" y="262" text-anchor="middle">FT232, 1500000 baud</text>
+
+  <!-- FT2232H -->
+  <rect class="box" x="280" y="308" width="170" height="64" rx="6"/>
+  <text class="h" x="365" y="334" text-anchor="middle">FT2232H</text>
+  <text class="s" x="365" y="352" text-anchor="middle">SWD debug adapter</text>
+
+  <!-- Control board -->
+  <rect class="box" x="280" y="530" width="170" height="250" rx="6"/>
+  <g transform="translate(300 546)">
+    <rect class="ico" x="0" y="0" width="56" height="34" rx="3" fill="#e6f2e8"/>
+    <rect x="18" y="8" width="20" height="18" class="chip"/>
+    <path class="ico" d="M6 0 V-5 M16 0 V-5 M26 0 V-5 M36 0 V-5 M46 0 V-5 M6 34 V39 M16 34 V39 M26 34 V39 M36 34 V39 M46 34 V39"/>
+  </g>
+  <text class="h" x="365" y="612" text-anchor="middle">Control board</text>
+  <text class="s" x="365" y="630" text-anchor="middle">STM32H743, serial CLI</text>
+  <text class="s" x="365" y="646" text-anchor="middle">set PIN 0 = relay pulled</text>
+  <text class="pin" x="442" y="574" text-anchor="end">PC6</text>
+  <text class="pin" x="442" y="674" text-anchor="end">PC3</text>
+  <text class="pin" x="442" y="764" text-anchor="end">PC2</text>
+
+  <!-- Relays -->
+  <use href="#relay" x="560" y="538"/>
+  <text class="pin" x="622" y="534" text-anchor="end">Relay: main power</text>
+  <use href="#relay" x="560" y="638"/>
+  <text class="pin" x="620" y="630" text-anchor="middle">Relay: Maskrom</text>
+  <use href="#relay" x="560" y="728"/>
+  <text class="pin" x="620" y="720" text-anchor="middle">Relay: power button</text>
+
+  <!-- 5 V supply into the power relay -->
+  <rect class="box" x="580" y="492" width="100" height="26" rx="6"/>
+  <text class="pin" x="630" y="510" text-anchor="middle">5 V supply</text>
+  <path class="w pwr" d="M630 518 V578" marker-end="url(#a)"/>
+
+  <!-- Board -->
+  <rect class="pcb" x="820" y="40" width="340" height="760" rx="14"/>
+  <circle cx="842" cy="62" r="6" fill="#fff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <circle cx="1138" cy="62" r="6" fill="#fff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <circle cx="842" cy="778" r="6" fill="#fff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <circle cx="1138" cy="778" r="6" fill="#fff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <text class="h" x="990" y="74" text-anchor="middle">Radxa ROCK 4D</text>
+  <!-- 40-pin header -->
+  <g fill="#b8860b">
+    <rect x="876" y="92" width="228" height="26" rx="3" fill="#2b2f36"/>
+    <g id="pins"><circle cx="886" cy="100" r="2.6"/><circle cx="886" cy="110" r="2.6"/></g>
+    <use href="#pins" x="11"/><use href="#pins" x="22"/><use href="#pins" x="33"/><use href="#pins" x="44"/>
+    <use href="#pins" x="55"/><use href="#pins" x="66"/><use href="#pins" x="77"/><use href="#pins" x="88"/>
+    <use href="#pins" x="99"/><use href="#pins" x="110"/><use href="#pins" x="121"/><use href="#pins" x="132"/>
+    <use href="#pins" x="143"/><use href="#pins" x="154"/><use href="#pins" x="165"/><use href="#pins" x="176"/>
+    <use href="#pins" x="187"/><use href="#pins" x="198"/><use href="#pins" x="209"/>
+  </g>
+  <text class="s" x="990" y="134" text-anchor="middle">40-pin header J19</text>
+  <!-- SoC and memory -->
+  <rect class="chip" x="1010" y="300" width="110" height="110" rx="6"/>
+  <text x="1065" y="352" text-anchor="middle" fill="#fff" font-weight="600">RK3576</text>
+  <text x="1065" y="370" text-anchor="middle" fill="#cfd4da" font-size="11">SoC</text>
+  <rect class="chip" x="1026" y="440" width="78" height="56" rx="4"/>
+  <text x="1065" y="466" text-anchor="middle" fill="#fff" font-size="12">LPDDR5</text>
+  <text x="1065" y="482" text-anchor="middle" fill="#cfd4da" font-size="11">4 GB</text>
+
+  <!-- board connectors on the left edge -->
+  <rect class="conn" x="812" y="226" width="26" height="48" rx="2"/>
+  <text class="pin" x="846" y="240">pin 10 · UART0_RX</text>
+  <text class="pin" x="846" y="255">pin 8 · UART0_TX</text>
+  <text class="pin" x="846" y="270">pin 6 · GND</text>
+
+  <rect class="conn" x="806" y="320" width="32" height="40" rx="2"/>
+  <text class="pin" x="846" y="336">microSD slot J7</text>
+  <text class="s" x="846" y="352">SWD on DAT2 and DAT3</text>
+
+  <rect class="conn" x="800" y="404" width="38" height="32" rx="2"/>
+  <text class="pin" x="846" y="418">USB 3.0 Type-A, top port</text>
+  <text class="s" x="846" y="434">boot ROM download port</text>
+
+  <rect class="conn" x="800" y="464" width="38" height="32" rx="2"/>
+  <text class="pin" x="846" y="484">Ethernet</text>
+
+  <rect class="conn" x="806" y="568" width="32" height="24" rx="10"/>
+  <text class="pin" x="846" y="578">USB-C J9 · 5 V in</text>
+  <text class="s" x="846" y="594">power only</text>
+
+  <circle cx="826" cy="670" r="9" class="conn"/>
+  <text class="pin" x="846" y="668">SW2 · Maskrom button</text>
+  <text class="s" x="846" y="684">relay shorts it to GND</text>
+
+  <circle cx="826" cy="760" r="9" class="conn"/>
+  <text class="pin" x="846" y="758">SW1 · power button</text>
+  <text class="s" x="846" y="774">relay shorts it to GND</text>
+
+  <!-- PC to adapters -->
+  <path class="w usb" d="M190 250 H280"/>
+  <path class="w usb" d="M190 340 H280"/>
+  <path class="w usb" d="M190 600 H280"/>
+
+  <!-- UART -->
+  <path class="w uart" d="M450 238 H812" marker-end="url(#a)"/>
+  <path class="w uart" d="M812 252 H450" marker-end="url(#a)"/>
+  <path class="w gnd" d="M450 266 H812"/>
+  <text class="lbl lu" x="630" y="230" text-anchor="middle">console: TX, RX, ground</text>
+
+  <!-- SWD -->
+  <path class="w swd" d="M450 340 H806"/>
+  <text class="lbl ls" x="630" y="332" text-anchor="middle">SWCLK, SWDIO, ground (SD card removed)</text>
+
+  <!-- download cable -->
+  <path class="w usb" d="M190 420 H800"/>
+  <text class="lbl lb" x="500" y="412" text-anchor="middle">USB A-to-A, data only (5 V wire cut): upload in Maskrom mode</text>
+
+  <!-- Ethernet -->
+  <path class="w net" d="M190 480 H800" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text class="lbl ln" x="380" y="472" text-anchor="middle">LAN: SSH to the booted system</text>
+
+  <!-- control lines -->
+  <path class="w ctl" d="M450 570 H560" marker-end="url(#a)"/>
+  <path class="w ctl" d="M450 670 H560" marker-end="url(#a)"/>
+  <path class="w ctl" d="M450 760 H560" marker-end="url(#a)"/>
+
+  <!-- relay outputs -->
+  <path class="w pwr" d="M680 582 H806" marker-end="url(#a)"/>
+  <text class="lbl lp" x="744" y="574" text-anchor="middle">5 V, switched</text>
+  <path class="w gnd" d="M680 682 H740 V670 H817"/>
+  <path class="w gnd" d="M680 772 H740 V760 H817"/>
+
+  <!-- legend -->
+  <g transform="translate(40 822)">
+    <path class="w uart" d="M0 0 H26"/><text class="lbl" x="32" y="4">UART</text>
+    <path class="w usb" d="M90 0 H116"/><text class="lbl" x="122" y="4">USB</text>
+    <path class="w pwr" d="M170 0 H196"/><text class="lbl" x="202" y="4">5 V power</text>
+    <path class="w ctl" d="M290 0 H316"/><text class="lbl" x="322" y="4">relay control</text>
+    <path class="w gnd" d="M430 0 H456"/><text class="lbl" x="462" y="4">switched contact / ground</text>
+    <path class="w net" d="M640 0 H666"/><text class="lbl" x="672" y="4">network</text>
+    <path class="w swd" d="M750 0 H776"/><text class="lbl" x="782" y="4">SWD</text>
+  </g>
+</svg>

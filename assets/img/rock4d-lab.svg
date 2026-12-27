@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 660" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>Lab wiring for a Radxa ROCK 4D: console, SWD, Maskrom download and power</title>
+  <style>
+    .box { fill: #fff; stroke: #222; stroke-width: 1.6; }
+    .sub { fill: #f3f5f7; stroke: #555; stroke-width: 1; }
+    .opt { fill: #fff; stroke: #777; stroke-width: 1.4; stroke-dasharray: 6 4; }
+    .h { font-weight: 600; font-size: 15px; fill: #111; }
+    .s { fill: #444; font-size: 12px; }
+    .pin { fill: #111; font-size: 12px; }
+    .w { fill: none; stroke-width: 2; }
+    .uart { stroke: #1f6fb5; } .swd { stroke: #c2410c; } .gnd { stroke: #333; }
+    .usb { stroke: #2e7d32; } .pwr { stroke: #b91c1c; } .ctl { stroke: #777; stroke-dasharray: 6 4; }
+    .lu { fill: #1f6fb5; } .ls { fill: #c2410c; } .lg { fill: #333; } .lb { fill: #2e7d32; } .lp { fill: #b91c1c; } .lc { fill: #666; }
+    .lbl { font-size: 12px; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="660" fill="#fff"/>
+
+  <!-- Computer -->
+  <rect class="box" x="20" y="50" width="150" height="560" rx="6"/>
+  <text class="h" x="95" y="78" text-anchor="middle">Computer</text>
+  <text class="s" x="95" y="96" text-anchor="middle">OpenOCD, serial log,</text>
+  <text class="s" x="95" y="111" text-anchor="middle">rkdeveloptool</text>
+  <text class="pin" x="162" y="184" text-anchor="end">USB</text>
+  <text class="pin" x="162" y="364" text-anchor="end">USB</text>
+
+  <!-- FT2232H -->
+  <rect class="box" x="270" y="50" width="210" height="260" rx="6"/>
+  <text class="h" x="375" y="76" text-anchor="middle">FT2232H adapter</text>
+  <text class="s" x="282" y="100">Channel A: UART</text>
+  <text class="pin" x="472" y="124" text-anchor="end">AD0 (TXD)</text>
+  <text class="pin" x="472" y="149" text-anchor="end">AD1 (RXD)</text>
+  <text class="pin" x="472" y="174" text-anchor="end">GND</text>
+  <text class="s" x="282" y="204">Channel B: SWD</text>
+  <text class="pin" x="472" y="229" text-anchor="end">BD0 (SWCLK)</text>
+  <text class="pin" x="472" y="254" text-anchor="end">BD1 (data out)</text>
+  <text class="pin" x="472" y="276" text-anchor="end">BD2 (data in)</text>
+  <text class="pin" x="472" y="299" text-anchor="end">GND</text>
+  <text class="pin" x="278" y="184">USB</text>
+  <text class="s" x="375" y="330" text-anchor="middle">Do not connect its 3V3 or 5V pins.</text>
+
+  <!-- Board -->
+  <rect class="box" x="720" y="30" width="300" height="600" rx="6"/>
+  <text class="h" x="870" y="56" text-anchor="middle">Radxa ROCK 4D (RK3576)</text>
+
+  <rect class="sub" x="720" y="72" width="290" height="116"/>
+  <text class="s" x="1002" y="90" text-anchor="end">J19, 40-pin header (3.3 V)</text>
+  <text class="pin" x="730" y="124">pin 10 · UART0_RX</text>
+  <text class="pin" x="730" y="149">pin 8 · UART0_TX</text>
+  <text class="pin" x="730" y="174">pin 6 · GND</text>
+
+  <rect class="sub" x="720" y="196" width="290" height="116"/>
+  <text class="s" x="1002" y="214" text-anchor="end">J7, microSD slot, no card</text>
+  <text class="pin" x="730" y="229">contact 1 · DAT2 = SWCLK</text>
+  <text class="pin" x="730" y="254">contact 2 · DAT3 = SWDIO</text>
+  <text class="pin" x="730" y="299">contact 6 · VSS</text>
+  <text class="s" x="1002" y="276" text-anchor="end">card-detect switch stays open</text>
+
+  <rect class="sub" x="720" y="330" width="290" height="60"/>
+  <text class="pin" x="730" y="356">J26 top port · USB 3.0 Type-A</text>
+  <text class="s" x="730" y="374">OTG0, the boot ROM download port</text>
+
+  <rect class="sub" x="720" y="408" width="290" height="78"/>
+  <text class="pin" x="730" y="432">SW2 "Maskrom" button</text>
+  <text class="pin" x="730" y="456">J10 pads · SARADC_VIN0_BOOT, GND</text>
+  <text class="s" x="730" y="474">1.8 V input: only ever pull it to GND</text>
+
+  <rect class="sub" x="720" y="504" width="290" height="60"/>
+  <text class="pin" x="730" y="530">J9 · USB-C, 5 V in</text>
+  <text class="s" x="730" y="548">power only, no data lines</text>
+
+  <text class="s" x="870" y="590" text-anchor="middle">Connector names from the</text>
+  <text class="s" x="870" y="606" text-anchor="middle">ROCK 4D schematic V1.12</text>
+
+  <!-- Computer to adapter -->
+  <path class="w usb" d="M170 180 H270"/>
+
+  <!-- UART -->
+  <path class="w uart" d="M480 120 H720" marker-end="url(#a)"/>
+  <path class="w uart" d="M720 145 H480" marker-end="url(#a)"/>
+  <path class="w gnd" d="M480 170 H720"/>
+  <text class="lbl lu" x="600" y="113" text-anchor="middle">console, 1500000 baud 8N1</text>
+
+  <!-- SWD -->
+  <path class="w swd" d="M480 225 H720" marker-end="url(#a)"/>
+  <path class="w swd" d="M480 250 H520"/>
+  <rect x="520" y="243" width="50" height="14" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+  <text class="lbl ls" x="545" y="240" text-anchor="middle">470 Ω</text>
+  <path class="w swd" d="M570 250 H720"/>
+  <path class="w swd" d="M480 272 H610 V250"/>
+  <circle cx="610" cy="250" r="4" fill="#c2410c"/>
+  <path class="w gnd" d="M480 295 H720"/>
+  <text class="lbl ls" x="660" y="218" text-anchor="middle">SWCLK</text>
+  <text class="lbl ls" x="665" y="243" text-anchor="middle">SWDIO</text>
+
+  <!-- Download cable -->
+  <path class="w usb" d="M170 360 H720"/>
+  <text class="lbl lb" x="445" y="353" text-anchor="middle">USB A-to-A cable: code upload in Maskrom mode</text>
+
+  <!-- Maskrom switch -->
+  <rect class="opt" x="440" y="418" width="170" height="56" rx="6"/>
+  <text class="pin" x="525" y="442" text-anchor="middle">open-drain switch</text>
+  <text class="s" x="525" y="460" text-anchor="middle">transistor or relay, optional</text>
+  <path class="w gnd" d="M610 446 H720"/>
+  <path class="w ctl" d="M170 446 H440" marker-end="url(#a)"/>
+  <text class="lbl lc" x="305" y="439" text-anchor="middle">hold Maskrom (or press SW2)</text>
+
+  <!-- Power -->
+  <rect class="box" x="440" y="506" width="170" height="56" rx="6"/>
+  <text class="pin" x="525" y="530" text-anchor="middle">5 V, 3 A supply</text>
+  <text class="s" x="525" y="548" text-anchor="middle">switchable from the computer</text>
+  <path class="w pwr" d="M610 534 H720" marker-end="url(#a)"/>
+  <path class="w ctl" d="M170 534 H440" marker-end="url(#a)"/>
+  <text class="lbl lc" x="305" y="527" text-anchor="middle">power on / off</text>
+  <text class="lbl lp" x="665" y="527" text-anchor="middle">USB-C</text>
+
+  <!-- Legend -->
+  <g transform="translate(200 600)">
+    <path class="w uart" d="M0 0 H26"/><text class="lbl" x="32" y="4">UART</text>
+    <path class="w swd" d="M90 0 H116"/><text class="lbl" x="122" y="4">SWD</text>
+    <path class="w gnd" d="M175 0 H201"/><text class="lbl" x="207" y="4">ground</text>
+    <path class="w usb" d="M270 0 H296"/><text class="lbl" x="302" y="4">USB</text>
+    <path class="w ctl" d="M350 0 H376"/><text class="lbl" x="382" y="4">control, optional</text>
+  </g>
+</svg>

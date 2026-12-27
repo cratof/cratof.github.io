@@ -1,0 +1,12 @@
+source "https://rubygems.org"
+# GitHub Pages builds the site itself; these gems are only for a local preview.
+gem "jekyll", "~> 4.3"
+gem "minima", "~> 2.5"
+gem "jekyll-feed"
+gem "jekyll-seo-tag"
+gem "webrick"
+gem "bigdecimal"
+gem "csv"
+gem "base64"
+gem "logger"
+gem "ostruct"
