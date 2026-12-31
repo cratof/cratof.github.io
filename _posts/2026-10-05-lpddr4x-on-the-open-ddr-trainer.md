@@ -10,7 +10,7 @@ The list of open points in the
 carry LPDDR4X and not LPDDR5. So this was the next thing to do.
 
 The short version: my trainer now brings up 8 GB of LPDDR4X at 2112 MHz on three boards, with training and
-tuning, and passes the memory tests on all of them. Linux runs on two. It is not finished: one frequency, one
+tuning, and passes the memory tests on all of them, and Linux runs on all three. It is not finished: one frequency, one
 memory layout, and it lives on a branch. This post is about how I got there and what I do not understand yet.
 
 The code and the notes are on the branch `lpddr4`:
@@ -165,7 +165,7 @@ boards.
 |---|---|---|---|---|
 | ArmSoM Sige5 | byte mode | 0 wrong words | 10 of 10 | pass, 30 min |
 | Luckfox Omni3576 | byte mode | 0 wrong words | 5 of 5 | pass, 2 min |
-| unknown board | 16-bit | 0 wrong words | 5 of 5 | not tried |
+| unknown board | 16-bit | 0 wrong words | 5 of 5 | pass, 30 min |
 
 All at 2112 MHz. The ten starts and the 30 minutes on the Sige5 were made one step earlier, before the model
 and the change to rank 1's termination went in; the current code passed the pattern test and a 2-minute
@@ -185,9 +185,10 @@ The tuning lands next to the blob's values on the same board:
 | | strobe receiver reference | 29.9 to 33.2 % | 30.0 and 32.1 % |
 | | memory's reference | 21.8 and 22.8 % | 22.8 % |
 
-For Linux I needed a next stage for these boards. Mainline U-Boot can build its SPL and U-Boot proper as a
-stage that is loaded over USB, and I put the test kernel and its initrd into the same image, so nothing touches
-the board's storage. Behind my trainer, U-Boot reports 8 GiB, the kernel sees 7937 MB, and `stress-ng` with
+For Linux I needed a next stage for these boards. U-Boot can build its SPL and U-Boot proper as a stage that
+is loaded over USB, and I put the test kernel and its initrd into the same image, so nothing touches the
+board's storage. Mainline U-Boot has a configuration for the Sige5 and the Omni3576; for the unknown board I
+used a fork that has one. Behind my trainer, U-Boot reports 8 GiB, the kernel sees 7937 MB, and `stress-ng` with
 verification finds nothing.
 
 And the LPDDR5 boards still pass, with unchanged registers.
