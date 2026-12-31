@@ -11,11 +11,11 @@ carry LPDDR4X and not LPDDR5. So this was the next thing to do.
 
 The short version: my trainer now brings up 8 GB of LPDDR4X at 2112 MHz on three boards, with training and
 tuning, and passes the memory tests on all of them, and Linux runs on all three. It is not finished: one
-frequency, memory layouts I could only partly test, and it lives on a branch. This post is about how I got
-there and what I do not understand yet.
+frequency, and memory layouts I could only partly test. This post is about how I got there and what I do not
+understand yet.
 
-The code and the notes are on the branch `lpddr4`:
-[docs/lpddr4.md](https://github.com/cratof/rk3576-open-ddr-trainer/blob/lpddr4/docs/lpddr4.md).
+The work was done on the branch `lpddr4` and is now merged into `main`. The notes are in
+[docs/lpddr4.md](https://github.com/cratof/rk3576-open-ddr-trainer/blob/main/docs/lpddr4.md).
 
 ## Where it started
 
@@ -47,7 +47,7 @@ one board I could see only one of them.
 The LPDDR5 path has hundreds of cold starts and hours of stress tests behind it, and I did not want to pay for
 LPDDR4X with that. So:
 
-- The work is on a branch.
+- The work is on a branch until the long tests have run on both memory types.
 - The trainer tries LPDDR5 first, exactly as before. Only when nothing answers on channel 0 does it try
   LPDDR4X.
 - The LPDDR4X init is a file of its own. Steps that are the same for both memory types are called from the
@@ -222,8 +222,21 @@ in both cases.
 - **Other boards.** Three boards that use the same drive settings are not proof that every board does.
 - **LPDDR4 with 1.1 V signalling.** No board with it here.
 - **The low-power end state**, the same gap as on LPDDR5.
-- **Time.** Ten cold starts and half an hour of stress are far from the 100 starts and the hours of tests the
-  LPDDR5 path has behind it.
+- **Other conditions.** Everything ran at room temperature, on one unit of each board.
 
-So the branch stays a branch for now. The next steps are the long tests, and a board with one rank if I can
-find one.
+## The long tests, and the merge
+
+Ten cold starts and half an hour of stress were far from what the LPDDR5 path has behind it, so the branch
+stayed a branch until the long tests had run. They ran on all five boards at the same time, with one build of
+the trainer:
+
+| | LPDDR4X: Sige5, Omni3576, unknown board | LPDDR5: two boards |
+|---|---|---|
+| 100 cold starts, each with 256 MB written and verified twice | 100 of 100 pass on each | 100 of 100 pass on each |
+| Full pattern test over all memory, two passes | 0 wrong words | 0 wrong words |
+| Stress in Linux | `stress-ng` with verification, 60 minutes: passes | stressapptest 1 hour, memtester 1 hour: no error |
+
+Nothing failed, so the branch is merged into `main`. One detail from the logs: on LPDDR5 about one
+fine-tuning step in forty needed a second run (61 of 2400). On LPDDR4X, of 4800, not one.
+
+The next step is a board with one rank, if I can find one.
