@@ -10,8 +10,9 @@ The list of open points in the
 carry LPDDR4X and not LPDDR5. So this was the next thing to do.
 
 The short version: my trainer now brings up 8 GB of LPDDR4X at 2112 MHz on three boards, with training and
-tuning, and passes the memory tests on all of them, and Linux runs on all three. It is not finished: one frequency, one
-memory layout, and it lives on a branch. This post is about how I got there and what I do not understand yet.
+tuning, and passes the memory tests on all of them, and Linux runs on all three. It is not finished: one
+frequency, memory layouts I could only partly test, and it lives on a branch. This post is about how I got
+there and what I do not understand yet.
 
 The code and the notes are on the branch `lpddr4`:
 [docs/lpddr4.md](https://github.com/cratof/rk3576-open-ddr-trainer/blob/lpddr4/docs/lpddr4.md).
@@ -214,8 +215,10 @@ in both cases.
 
 - **Other frequencies.** Only 2112 MHz, and 528 MHz as a build option. For 1068 and 1560 MHz I have the
   controller's timing, but not the PHY and mode register settings.
-- **Other layouts.** Two ranks per channel only. All three boards have that, so I have never seen the address
-  map for one rank.
+- **A board with one rank.** All three boards have two ranks per channel, so I have never seen what the blob
+  writes for one. I derived the address map for one rank from the two-rank map, by the rule that separates
+  the two LPDDR5 maps, and tested it by letting the trainer use only the first rank of these boards: 4 GB,
+  the memory tests pass and Linux runs. What a real one-rank board needs for its termination, I do not know.
 - **Other boards.** Three boards that use the same drive settings are not proof that every board does.
 - **LPDDR4 with 1.1 V signalling.** No board with it here.
 - **The low-power end state**, the same gap as on LPDDR5.
