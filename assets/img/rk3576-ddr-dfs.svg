@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 990" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>DDR frequency scaling on the RK3576: the kernel driver decides and asks TF-A bl31, bl31 starts the DDR MCU, the MCU switches controller, PHY, PLL and memory to a set point that the DDR trainer prepared at boot</title>
+  <style>
+    .open { fill: #f1f8f2; stroke: #2f6b3a; stroke-width: 1.8; }
+    .closed { fill: #fdf3f2; stroke: #b91c1c; stroke-width: 1.8; }
+    .hw { fill: #eef3fb; stroke: #1f6fb5; stroke-width: 1.8; }
+    .boot { fill: #fafafa; stroke: #777; stroke-width: 1.4; }
+    .box { fill: #fff; stroke: #222; stroke-width: 1.4; }
+    .mem { fill: #fff; stroke: #222; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .t { font-weight: 700; font-size: 16px; fill: #111; }
+    .h { font-weight: 600; font-size: 14px; fill: #111; }
+    .s { fill: #444; font-size: 12px; }
+    .l { fill: #111; font-size: 12px; }
+    .n { font-weight: 700; }
+    .a { fill: none; stroke: #111; stroke-width: 2; }
+    .d { fill: none; stroke: #111; stroke-width: 1.6; stroke-dasharray: 6 4; }
+    .p { fill: none; stroke: #666; stroke-width: 1.2; stroke-dasharray: 2 4; }
+    .badge { fill: #111; }
+    .bn { fill: #fff; font-size: 12px; font-weight: 700; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#111"/>
+    </marker>
+  </defs>
+  <rect width="1110" height="990" fill="#fff"/>
+
+  <!-- legend -->
+  <rect class="open" x="250" y="22" width="22" height="16" rx="3"/>
+  <text class="l" x="280" y="35">open source</text>
+  <rect class="closed" x="380" y="22" width="22" height="16" rx="3"/>
+  <text class="l" x="410" y="35">closed binary</text>
+  <rect class="hw" x="520" y="22" width="22" height="16" rx="3"/>
+  <text class="l" x="550" y="35">hardware</text>
+  <path class="a" d="M640 30 H690" marker-end="url(#a)"/>
+  <text class="l" x="700" y="35">seen in source or log</text>
+  <path class="d" d="M850 30 H900" marker-end="url(#a)"/>
+  <text class="l" x="910" y="35">inferred, not verified</text>
+
+  <!-- at boot -->
+  <rect class="boot" x="20" y="70" width="200" height="900" rx="8"/>
+  <text class="t" x="36" y="96">At boot</text>
+  <rect class="closed" x="36" y="120" width="168" height="150" rx="6"/>
+  <text class="h" x="48" y="144">DDR trainer</text>
+  <text class="s" x="48" y="166">closed blob, runs first</text>
+  <text class="l" x="48" y="190">trains four set points</text>
+  <text class="l" x="48" y="208">one after the other</text>
+  <text class="l" x="48" y="226">and keeps the fastest</text>
+  <text class="s" x="48" y="250">“change to F1: 528MHz”</text>
+
+  <rect class="mem" x="66" y="445" width="138" height="125" rx="6"/>
+  <text class="h" x="78" y="469">Table in DRAM</text>
+  <text class="l" x="78" y="491">at 0x40100000</text>
+  <text class="l" x="78" y="509">4 × 0x4c8 bytes:</text>
+  <text class="l" x="78" y="527">what was trained</text>
+  <text class="l" x="78" y="545">for each set point</text>
+
+  <rect class="box" x="36" y="862" width="168" height="90" rx="6"/>
+  <text class="l" x="48" y="886">registers of all four</text>
+  <text class="l" x="48" y="904">set points stay in the</text>
+  <text class="l" x="48" y="922">controller and the PHY</text>
+
+  <path class="a" d="M150 270 V445" marker-end="url(#a)"/>
+  <path class="a" d="M46 270 V862" marker-end="url(#a)"/>
+  <path class="a" d="M204 907 H250" marker-end="url(#a)"/>
+  <text class="s" x="84" y="610">dashed: size and</text>
+  <text class="s" x="84" y="626">order fit, who reads</text>
+  <text class="s" x="84" y="642">it is not verified</text>
+
+  <!-- kernel -->
+  <rect class="open" x="250" y="70" width="810" height="230" rx="8"/>
+  <text class="t" x="266" y="96">Linux kernel, normal world (EL1)</text>
+  <text class="s" x="590" y="96">Rockchip's BSP kernel 6.1</text>
+
+  <rect class="box" x="270" y="120" width="220" height="70" rx="6"/>
+  <text class="h" x="282" y="143">System status</text>
+  <text class="s" x="282" y="162">screen off, video, boost, reboot:</text>
+  <text class="s" x="282" y="178">a frequency level for each</text>
+
+  <rect class="box" x="270" y="205" width="220" height="70" rx="6"/>
+  <text class="h" x="282" y="228">DDR monitor: rockchip-dfi</text>
+  <text class="s" x="282" y="247">counts how busy the memory</text>
+  <text class="s" x="282" y="263">bus is</text>
+
+  <rect class="box" x="540" y="120" width="300" height="155" rx="6"/>
+  <text class="h" x="552" y="143">rockchip_dmc</text>
+  <text class="s" x="552" y="162">devfreq driver, governor dmc_ondemand</text>
+  <text class="l" x="552" y="186">fits its frequency table to bl31's list</text>
+  <text class="l" x="552" y="204">picks the frequency</text>
+  <text class="l" x="552" y="222">sets the supply, then calls bl31</text>
+  <text class="l" x="552" y="240">waits for the interrupt “complete”</text>
+
+  <rect class="box" x="900" y="120" width="140" height="70" rx="6"/>
+  <text class="h" x="912" y="143">vdd_ddr supply</text>
+  <text class="s" x="912" y="162">0.75 V, and 0.825 V at</text>
+  <text class="s" x="912" y="178">the top set point</text>
+
+  <path class="a" d="M490 155 H540" marker-end="url(#a)"/>
+  <path class="a" d="M490 240 H540" marker-end="url(#a)"/>
+  <circle class="badge" cx="515" cy="198" r="10"/><text class="bn" x="515" y="202">1</text>
+  <path class="a" d="M840 155 H900" marker-end="url(#a)"/>
+  <circle class="badge" cx="870" cy="136" r="10"/><text class="bn" x="870" y="140">2</text>
+
+  <!-- calls -->
+  <path class="a" d="M620 275 V445" marker-end="url(#a)"/>
+  <text class="l" x="608" y="320" text-anchor="end"><tspan class="n">3</tspan>  SET_RATE</text>
+  <text class="l" x="608" y="339" text-anchor="end"><tspan class="n">5</tspan>  MCU_START</text>
+  <text class="l" x="608" y="358" text-anchor="end"><tspan class="n">8</tspan>  POST_SET_RATE</text>
+  <text class="s" x="608" y="377" text-anchor="end">smc 0x82000008</text>
+  <path class="a" d="M740 445 V275" marker-end="url(#a)"/>
+  <text class="l" x="752" y="339"><tspan class="n">4</tspan>  answer: wait</text>
+
+  <!-- shared page -->
+  <rect class="mem" x="890" y="312" width="160" height="66" rx="6"/>
+  <text class="h" x="902" y="334">shared page</text>
+  <text class="s" x="902" y="352">target frequency,</text>
+  <text class="s" x="902" y="368">display, frequency list</text>
+
+  <!-- bl31 -->
+  <rect class="closed" x="250" y="390" width="810" height="200" rx="8"/>
+  <text class="t" x="266" y="416">TF-A bl31, secure world (EL3)</text>
+  <text class="s" x="266" y="434">rk3576_bl31_v1.25.elf</text>
+
+  <rect class="box" x="270" y="445" width="220" height="125" rx="6"/>
+  <text class="h" x="282" y="469">fsp_params[0..3]</text>
+  <text class="l" x="282" y="491">2112, 528, 1068, 1560 MHz</text>
+  <text class="s" x="282" y="511">on an LPDDR4X board,</text>
+  <text class="s" x="282" y="527">printed by bl31 at boot</text>
+
+  <rect class="box" x="540" y="445" width="300" height="125" rx="6"/>
+  <text class="h" x="552" y="469">SIP_DRAM_CONFIG</text>
+  <text class="s" x="552" y="489">INIT, GET_FREQ_INFO, SET_RATE,</text>
+  <text class="s" x="552" y="505">MCU_START, POST_SET_RATE, …</text>
+  <text class="l" x="552" y="529">tells the kernel the frequencies</text>
+  <text class="l" x="552" y="547">starts the DDR MCU for a switch</text>
+
+  <rect class="box" x="900" y="445" width="140" height="125" rx="6"/>
+  <text class="h" x="912" y="469">.ddr_m0_bin</text>
+  <text class="l" x="912" y="491">code for the DDR</text>
+  <text class="l" x="912" y="509">MCU, 0x5000 bytes,</text>
+  <text class="l" x="912" y="527">loaded to</text>
+  <text class="l" x="912" y="545">0x400f0000</text>
+
+  <path class="a" d="M490 507 H540" marker-end="url(#a)"/>
+
+  <!-- MCU -->
+  <rect class="closed" x="250" y="650" width="810" height="110" rx="8"/>
+  <text class="t" x="266" y="676">DDR MCU: a Cortex-M0 inside the SoC</text>
+  <text class="l" x="266" y="700">runs the code of .ddr_m0_bin</text>
+  <text class="l" x="266" y="718">reaches only the DDR blocks: DDRCTL, DDRPHY, DDR CRU, DDR_GRF</text>
+  <text class="l" x="266" y="736">makes the switch while the kernel waits</text>
+
+  <path class="a" d="M620 570 V650" marker-end="url(#a)"/>
+  <text class="l" x="632" y="616"><tspan class="n">5</tspan>  start</text>
+  <path class="d" d="M970 570 V650" marker-end="url(#a)"/>
+  <text class="s" x="980" y="616">its code</text>
+
+  <path class="a" d="M1060 705 H1085 V232 H840" marker-end="url(#a)"/>
+  <text class="l" x="906" y="222"><tspan class="n">7</tspan>  interrupt “complete”</text>
+
+  <!-- hardware -->
+  <rect class="hw" x="250" y="820" width="810" height="150" rx="8"/>
+  <text class="t" x="266" y="846">DDR hardware</text>
+
+  <rect class="box" x="270" y="862" width="170" height="90" rx="6"/>
+  <text class="h" x="282" y="885">DDR CRU</text>
+  <text class="s" x="282" y="905">two PLLs per channel,</text>
+  <text class="s" x="282" y="921">used by turns</text>
+
+  <rect class="box" x="460" y="862" width="180" height="90" rx="6"/>
+  <text class="h" x="472" y="885">DDRCTL × 2</text>
+  <text class="s" x="472" y="905">four frequency sets of</text>
+  <text class="s" x="472" y="921">timing registers</text>
+
+  <rect class="box" x="660" y="862" width="180" height="90" rx="6"/>
+  <text class="h" x="672" y="885">DDRPHY × 2</text>
+  <text class="s" x="672" y="905">a normal register set</text>
+  <text class="s" x="672" y="921">and two DVFS sets</text>
+
+  <rect class="box" x="860" y="862" width="180" height="90" rx="6"/>
+  <text class="h" x="872" y="885">LPDDR4X or LPDDR5</text>
+  <text class="s" x="872" y="905">two frequency set</text>
+  <text class="s" x="872" y="921">points in the memory</text>
+
+  <path class="d" d="M655 760 V820" marker-end="url(#a)"/>
+  <text class="l" x="667" y="795"><tspan class="n">6</tspan>  switch: PLL, frequency set, PHY set, memory set point</text>
+  <!-- drawn last: these end inside boxes that are filled -->
+  <path class="d" d="M204 507 H270" marker-end="url(#a)"/>
+  <path class="p" d="M840 262 H866 V470 H840"/>
+  <path class="p" d="M866 345 H890"/>
+</svg>
